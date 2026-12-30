@@ -1,4 +1,3 @@
-import axios from "axios";
 import {
   getProductsSuccess,
   getProductsFail,
@@ -8,21 +7,33 @@ import {
   getProductFail,
 } from "../reducers/productReducer";
 
+import axios from "axios";
 import { URL } from "../../lib/config";
+import { getProducts } from "../../service/products";
 
-export const getAllProducts = () => async (dispatch) => {
+// Supports both the legacy array response and the current
+// { code, message, data, pagination } response envelope.
+const normalizeProducts = (response) => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  return [];
+};
+
+const fetchProducts = (params, signal) => async (dispatch) => {
   try {
-    // IT WAS Dispatched to set loading state
-    
     dispatch(getProductsRequest());
-    const { data } = await axios.get(`${URL}/products`);
-
-    // it is to update global state of cart
-    dispatch(getProductsSuccess(data));
+    const response = await getProducts(params, signal);
+    dispatch(getProductsSuccess(normalizeProducts(response)));
   } catch (error) {
+    if (signal?.aborted) return;
     dispatch(getProductsFail(error.message));
   }
 };
+
+export const getAllProducts = (signal) => fetchProducts({}, signal);
+
+export const searchProducts = (query, signal) =>
+  fetchProducts({ search: query }, signal);
 
 export const getProductDetail = (id) => async (dispatch) => {
   try {
