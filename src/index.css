@@ -26,6 +26,9 @@
   --border-product-image: #f0f0f0;
   --border-grey: grey;
   --color-focus: #1976d2;
+  /* search */
+  --color-search-bg: #f0f9ff;
+  --color-search-border: #bae6fd;
   /* home / product listing */
   --color-deal-band: #FEFFEC;
   --color-carousel-bg: #FEFEEC;

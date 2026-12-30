@@ -37,6 +37,8 @@ module.exports = {
         "product-card": "var(--color-product-card)",
         "product-card-hover": "var(--color-product-card-hover)",
         "product-title": "var(--color-product-title)",
+        "search-bg": "var(--color-search-bg)",
+        "search-border": "var(--color-search-border)",
         blue: "var(--color-blue)",
         timer: "var(--color-timer)",
         loader: "var(--loader-color)",

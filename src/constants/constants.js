@@ -12,4 +12,7 @@ const FORM_KEYS = {
   ROLE: "role",
 };
 
+export const SEARCH_DEBOUNCE_MS = 400;
+export const SEARCH_QUERY_MAX_LENGTH = 100;
+
 export default FORM_KEYS;

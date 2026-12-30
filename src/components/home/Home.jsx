@@ -8,7 +8,9 @@ import BannerMiddle from "./BannerMiddle";
 import Loader from "../loader/loader";
 
 const Home = () => {
-  const { loading, products } = useSelector((state) => state.getAllProducts);
+  const { loading, products, error } = useSelector(
+    (state) => state.getAllProducts
+  );
 
   const dispatch = useDispatch();
   useEffect(() => {
@@ -20,6 +22,14 @@ const Home = () => {
       <Banner />
       {loading ? (
         <Loader />
+      ) : error ? (
+        <p className="mx-auto w-[95%] bg-white p-4 text-center text-error">
+          {error}
+        </p>
+      ) : products.length === 0 ? (
+        <p className="mx-auto w-[95%] bg-white p-4 text-center text-text-secondary">
+          No products found.
+        </p>
       ) : (
         <ProductComponent
           products={products}

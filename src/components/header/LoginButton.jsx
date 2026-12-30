@@ -18,21 +18,21 @@ const LoginButton = () => {
   };
 
   return (
-    <div className="ml-auto mt-6 mr-[3%] flex">
+    <div className="ml-auto mt-6 sm:mt-0 mr-[1%] flex gap-4">
       {user ? (
         <LogoutProfile user={user} />
       ) : (
         <Button
           variant="ghost"
           onClick={() => openDialog()}
-          className="mr-10 h-8 text-[15px]"
+          className="mr-10 h-8 mt-0 text-[15px]"
         >
           Login
         </Button>
       )}
       <Link
         to={CART}
-        className="flex pt-[5px] text-text-primary no-underline"
+        className="flex pt-[4px] text-text-primary no-underline"
       >
         <span className="relative">
           <ShoppingCartIcon />

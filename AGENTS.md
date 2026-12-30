@@ -109,7 +109,8 @@ The backend URL and local/production configuration are managed in `src/lib/confi
 
 - Tests use Jest and React Testing Library through Create React App.
 - Test setup is in `src/setupTests.js`.
-- Add or update tests for relevant behavior when making changes.
+- Always ask the user for permission before writing or adding a test case for any component, every time.
+- Only add new test cases when the user explicitly approves.
 - Run the relevant tests and `npm run build` when practical.
 - Do not assume existing boilerplate tests accurately represent the application's current behavior.
 
