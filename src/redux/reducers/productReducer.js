@@ -3,13 +3,15 @@ import { createSlice } from "@reduxjs/toolkit";
 // Slice for handling the list of all products
 const allProductsSlice = createSlice({
   name: "allProducts",
-  initialState: { products: [], loading: false },
+  initialState: { products: [], loading: false, error: null },
   reducers: {
     getProductsRequest: (state) => {
       state.loading = true;
+      state.error = null;
     },
     getProductsSuccess: (state, action) => {
       state.loading = false;
+      state.error = null;
       state.products = action.payload;
     },
     getProductsFail: (state, action) => {

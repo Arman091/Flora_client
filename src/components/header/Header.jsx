@@ -18,8 +18,8 @@ const Header = () => {
             />
           </div>
         </Link>
-        {/* <Search />   */}
-        <div className="flex w-1/2">
+        <div className="flex w-1/2 items-center gap-4">
+          <Search />
           <LoginButton />
         </div>
       </div>

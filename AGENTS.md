@@ -1,93 +1,131 @@
 # AGENTS.md
 
-## Stack
+## Project Overview
 
-- React 18 (Create React App via `react-scripts`) — **not** Vite, not Next.js
-- Pure JavaScript (no TypeScript)
-- Redux Toolkit + React Redux
-- Tailwind CSS v3.4 (styling; Headless UI for Menu/Dialog, lucide-react for icons)
-- React Router v6
-- React Hook Form + Zod
-- Axios with JWT auth + refresh-token interceptor
-- Firebase Cloud Messaging (FCM)
+FloralCart is an e-commerce frontend built with React 18 and Create React App.
+
+- **Framework:** React 18 (`react-scripts`), JavaScript only
+- **State management:** Redux Toolkit and React Redux
+- **Routing:** React Router v6
+- **Styling:** Tailwind CSS v3.4, Headless UI, and lucide-react
+- **Forms and validation:** React Hook Form and Zod
+- **API requests:** Axios with JWT authentication and refresh-token handling
+- **Notifications:** Firebase Cloud Messaging (FCM)
+
+**Do not introduce TypeScript, Vite, or Next.js** unless explicitly requested.
 
 ## Commands
 
 ```bash
-npm start          # dev server (default port 3000)
-npm run build      # production build to /build/
-npm test           # run Jest tests (react-scripts test)
+npm start
+npm run build
+npm test
 ```
 
-## Local development
+Use Node.js 22.x.
 
-**To point at local backend**, edit `src/lib/config.js:1-2`: uncomment the `localhost:3001` line and comment the production URL. The production URL is the default.
+## Project Structure
 
-## Architecture
+- `src/components/` — Reusable UI components
+- `src/context/` — React context providers, including authentication
+- `src/redux/` — Redux store and slices
+- `src/service/` — API client and request methods
+- `src/index.js` — Application entry point and provider setup
+- `src/App.js` — Main application and routes
+- `src/index.css` — Global styles and design tokens
+- `tailwind.config.js` — Tailwind configuration
 
-### Provider nesting (src/index.js)
-```
-Redux <Provider> → <AuthProvider> → <BrowserRouter> → <React.StrictMode> → <App>
-```
+Follow the existing structure when adding features. Avoid unnecessary dependencies and architectural changes.
 
-Inside `<App>`: `<FcmProvider>` → `<DataProvider>` → header + routes.
+## Application Architecture
+
+### Provider Setup
+
+The application entry point configures Redux, authentication, routing, and React Strict Mode. `App` includes the FCM and data providers.
+
+Check the existing provider hierarchy before modifying context, routing, or global state.
 
 ### Routes
-| Path | Component |
-|---|---|
-| `/` | Home (product listing) |
-| `/product/:id` | ProductDetail |
-| `/cart` | Cart |
 
-### Redux store (src/redux/store.js)
-Three slices under `configureStore`:
-- `getAllProducts` — product list
-- `getProductDetail` — single product
-- `cart` — cart items
+- `/` — Product listing
+- `/product/:id` — Product details
+- `/cart` — Shopping cart
 
-### API layer (src/service/)
+Preserve existing route behavior when adding or modifying pages.
 
-- `axios-base.js` — Axios instance with `baseURL` from config, 15s timeout, `Content-Type: application/json`. Attaches `Bearer` token from `localStorage.getItem('accessToken')` on every request. On 401, reads `refreshToken` from localStorage, sends `POST /refresh-token` with `{ refreshToken }` in body, stores new `accessToken` and `refreshToken` from the response, retries the original request. On refresh failure, clears tokens and redirects to `/login`.
-- `api-methods.js` — generic `api.get/post/patch/delete` wrappers. Errors are normalized to `{ status, message, data, originalError }`.
+### Redux
 
-### Auth (src/context/AuthProvider.jsx)
-Auth state stored in `localStorage` under key `authUser` (JSON), `accessToken` (string), and `refreshToken` (string). Call `login(userData, token, refreshToken)` and `logout()`. Access via `useAuth()` hook.
+The Redux store is defined in `src/redux/store.js` and currently includes:
 
-**Note:** Both AuthProvider and the axios interceptor use the same `localStorage.getItem('accessToken')` key — no duplication.
+- `getAllProducts`
+- `getProductDetail`
+- `cart`
 
-## ESLint
+Follow existing slice and async-action patterns when extending state management.
 
-Config is **inline in `package.json`** under `"eslintConfig"` — there is no `.eslintrc` file. Rules are relaxed: `exhaustive-deps`, `array-callback-return`, and `no-unused-vars` are all `off`.
+### Authentication
 
-## Testing
+Authentication is managed by `src/context/AuthProvider.jsx`.
 
-- Jest via `react-scripts test`
-- Setup: `src/setupTests.js` (imports `@testing-library/jest-dom`)
-- Only existing test is `src/App.test.js` — **default CRA boilerplate that will fail** (looks for "learn react" text). Replace it when adding real tests.
+The existing implementation stores authentication data in `localStorage`:
 
-## Environment
+- `authUser`
+- `accessToken`
+- `refreshToken`
 
-- `.env` is **committed to the repo** (not gitignored) — contains Firebase config keys
-- `.env.local`, `.env.development.local` etc. are gitignored (standard CRA behavior)
-- Firebase VAPID key and project config are in `.env` with `REACT_APP_` prefix
-- Node engine: `22.x` (enforced in `package.json`)
+Use `useAuth()` to access the authentication context. Use the existing `login()` and `logout()` methods rather than introducing a parallel authentication mechanism.
 
-## Backend
+### API Layer
 
-- Production API: `https://floralcart.onrender.com`
-- Backend repo: https://github.com/Arman091/floral_server.git
-- API uses JWT access tokens (Bearer header) + refresh tokens (returned in response body, stored in localStorage)
-- Firebase hosting (not Render) for the frontend: `https://floral-cart.web.app/`
+The API layer is in `src/service/`.
 
-## Conventions
+- `axios-base.js` configures the Axios instance, authentication headers, and refresh-token interceptor.
+- `api-methods.js` provides reusable HTTP methods.
+- API errors are normalized into `{ status, message, data, originalError }`.
 
-- No Prettier or other formatter configured
-- No TypeScript — all files are `.js` / `.jsx` / `.css`
-- `Array.map()` callbacks often omit `return` (ESLint `array-callback-return` is off)
-- Component files are PascalCase, utility/config files are kebab-case or camelCase
+Reuse the existing API layer instead of creating separate Axios instances or duplicating authentication logic.
 
-### Styling (Tailwind)
+The backend URL and local/production configuration are managed in `src/lib/config.js`.
 
-- Design tokens live in `:root` in `src/index.css` and map to classes in `tailwind.config.js`; always use the semantic class (e.g. `text-text-primary`, `bg-brand`) — never hardcode colors. Add a token to both files first if one is missing.
-- Breakpoints in `tailwind.config.js` match MUI thresholds (sm=600, md=900, lg=1200); use `max-sm:`/`max-md:` for mobile-first-inverse variants.
-- Shared shadcn-style `Button` with variants/sizes: `src/components/common/button.jsx`.
+## Coding Conventions
+
+- Use JavaScript and JSX; follow existing file naming and component patterns.
+- Use PascalCase for React component files and the existing naming convention for utilities and configuration files.
+- Prefer reusable components and functions over duplicated logic.
+- Preserve existing behavior unless the task explicitly requires a change.
+- Avoid unrelated refactoring and unnecessary package installations.
+- Check existing implementations before introducing new abstractions.
+
+## Styling
+
+- Use Tailwind CSS and the project's existing design tokens.
+- Design tokens are defined in `src/index.css` and mapped in `tailwind.config.js`.
+- Prefer semantic classes such as `text-text-primary` and `bg-brand` over hardcoded colors.
+- If a required design token does not exist, add it consistently to both files.
+- Use the existing shared Button component at `src/components/common/button.jsx`.
+- Follow the project's existing responsive breakpoints and styling patterns.
+
+## Testing and Validation
+
+- Tests use Jest and React Testing Library through Create React App.
+- Test setup is in `src/setupTests.js`.
+- Always ask the user for permission before writing or adding a test case for any component, every time.
+- Only add new test cases when the user explicitly approves.
+- Run the relevant tests and `npm run build` when practical.
+- Do not assume existing boilerplate tests accurately represent the application's current behavior.
+
+## Environment and Security
+
+- Client-side environment variables use the `REACT_APP_` prefix.
+- Firebase configuration and VAPID settings are supplied through environment variables.
+- Never add new secrets, access tokens, or private credentials to source control.
+- Do not expose or log authentication tokens.
+- Preserve the existing environment configuration approach.
+
+## General Instructions
+
+1. Inspect the relevant files before making changes.
+2. Make the smallest change that correctly solves the requested task.
+3. Follow existing project patterns unless there is a clear reason to change them.
+4. Avoid unrelated edits and speculative improvements.
+5. Summarize the changes and mention any tests or build checks performed.
