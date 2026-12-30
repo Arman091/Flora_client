@@ -18,12 +18,13 @@ const LoginButton = () => {
   };
 
   return (
-    <div className="ml-auto mt-6 sm:mt-0 mr-[1%] flex gap-4">
+    <div className={`ml-auto mt-6 sm:mt-0 mr-[1%] flex ${user ? 'gap-4' : 'gap-0'} `}>
       {user ? (
         <LogoutProfile user={user} />
       ) : (
         <Button
-          variant="ghost"
+          variant="outline"
+          size="sm"
           onClick={() => openDialog()}
           className="mr-10 h-8 mt-0 text-[15px]"
         >
